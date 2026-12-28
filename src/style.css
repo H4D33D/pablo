@@ -1,0 +1,38 @@
+/* Pablo - Copyright (c) 2026 H4D33D. All rights reserved. */
+
+:root {
+  --bg: #000000;
+  --text: #ffffff;
+  --orange: #F58A4B;
+  --edge: 4px;
+  --bar-height: 52px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  font-size: 13px;
+  color: var(--text);
+  background: var(--bg);
+}
+
+.top-bar {
+  display: flex;
+  align-items: center;
+  height: var(--bar-height);
+  padding: 0 14px 0 88px;
+  border-bottom: var(--edge) solid var(--orange);
+  -webkit-app-region: drag;
+}
+
+.app-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  color: var(--orange);
+}
