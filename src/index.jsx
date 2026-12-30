@@ -3,6 +3,8 @@
 
 import { createRoot } from 'react-dom/client';
 import App from './App.jsx';
+import Exhibit from './Exhibit.jsx';
 import './style.css';
 
-createRoot(document.getElementById('root')).render(<App />);
+const page = window.location.hash === '#exhibit' ? <Exhibit /> : <App />;
+createRoot(document.getElementById('root')).render(page);

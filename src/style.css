@@ -3,7 +3,11 @@
 :root {
   --bg: #000000;
   --text: #ffffff;
-  --orange: #F58A4B;
+  --grey: #a0a0a0;
+  --radius: 14px;
+  --pill: 999px;
+  --orange: #F58B57;
+  --red: #FF0000;
   --edge: 4px;
   --bar-height: 52px;
 }
@@ -23,16 +27,474 @@ body {
 .top-bar {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   height: var(--bar-height);
-  padding: 0 14px 0 88px;
+  padding: 0 14px;
   border-bottom: var(--edge) solid var(--orange);
   -webkit-app-region: drag;
 }
 
+/* Room for the Mac's red, yellow and green buttons */
+.top-bar.is-mac {
+  padding-left: 88px;
+}
+
 .app-title {
   margin: 0;
+  padding: 0;
+  font-family: inherit;
   font-size: 20px;
-  font-weight: 400;
+  background: none;
+  border: none;
+  cursor: pointer;
+  -webkit-app-region: no-drag;
   letter-spacing: 0.06em;
   color: var(--orange);
+}
+
+
+/* Buttons */
+.text-button {
+  padding: 4px 14px;
+  font: inherit;
+  color: var(--text);
+  background: none;
+  border: 1px solid var(--text);
+  border-radius: var(--pill);
+  cursor: pointer;
+  -webkit-app-region: no-drag;
+}
+
+.text-button:hover {
+  color: var(--bg);
+  background: var(--grey);
+  border-color: var(--grey);
+}
+
+.round-button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  color: var(--text);
+  background: var(--bg);
+  border: 1.5px solid var(--text);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background 120ms, color 120ms, opacity 120ms;
+}
+
+.round-button:hover {
+  color: var(--bg);
+  background: var(--text);
+}
+
+/* Gallery */
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  align-content: start;
+  gap: 28px;
+  height: calc(100vh - var(--bar-height));
+  padding: 28px;
+  overflow-y: auto;
+}
+
+.gallery figure {
+  margin: 0;
+}
+
+.gallery img {
+  display: block;
+  width: 100%;
+  height: 200px;
+  object-fit: contain;
+  cursor: pointer;
+}
+
+.gallery figcaption {
+  padding-top: 8px;
+  text-align: center;
+  color: var(--grey);
+}
+
+/* Scroll bar */
+::-webkit-scrollbar {
+  width: var(--edge);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--orange);
+}
+
+/* Top bar, right side */
+.top-bar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  -webkit-app-region: no-drag;
+}
+
+/* The timer box, with the s inside it on the right */
+.timer {
+  position: relative;
+}
+
+.timer span {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  transform: translateY(-50%);
+  color: var(--grey);
+}
+
+.seconds {
+  width: 72px;
+  padding: 4px 26px 4px 12px;
+  font: inherit;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--grey);
+  border-radius: var(--pill);
+  outline: none;
+}
+
+.text-button.primary {
+  color: var(--bg);
+  background: var(--orange);
+  border-color: var(--orange);
+}
+
+.text-button:disabled {
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+/* Top bar, left side: the title, then the menus */
+.top-bar-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.menu-bar {
+  display: flex;
+  gap: 2px;
+  -webkit-app-region: no-drag;
+}
+
+.menu-title,
+.menu-item {
+  font: inherit;
+  color: var(--text);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.menu-title {
+  padding: 1px 8px 2px;
+  border-radius: var(--pill);
+}
+
+.menu-title:hover,
+.menu-title.is-open,
+.menu-item:hover {
+  color: var(--bg);
+  background: var(--text);
+}
+
+.menu-dropdown {
+  position: fixed;
+  top: calc(var(--bar-height) + 6px);
+  z-index: 10;
+  min-width: 200px;
+  padding: 4px;
+  background: var(--bg);
+  border: 1px solid var(--grey);
+  border-radius: var(--radius);
+}
+
+/* Nested corner: the box's corner minus its 4px padding */
+.menu-item {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  padding: 5px 8px;
+  border-radius: calc(var(--radius) - 4px);
+}
+
+.menu-item span {
+  color: var(--grey);
+}
+
+.menu-item:hover span {
+  color: var(--bg);
+}
+
+/* Minimize, maximize and close, in the Mac's colors */
+.window-buttons {
+  display: flex;
+  gap: 8px;
+  margin-left: 10px;
+}
+
+.window-buttons .round-button {
+  color: rgba(0, 0, 0, 0.65);
+  border-color: transparent;
+}
+
+.window-buttons .round-button:hover {
+  color: #000000;
+  filter: brightness(0.92);
+}
+
+.window-buttons .is-minimize { background: #febc2e; }
+.window-buttons .is-maximize { background: #28c840; }
+.window-buttons .is-close { background: #ff5f57; }
+
+/* The logo and Welcome!, shown when there are no paintings */
+.welcome {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  height: calc(100vh - var(--bar-height));
+}
+
+.welcome img {
+  height: 88px;
+}
+
+.welcome p {
+  margin: 0;
+  padding: 2px 22px 4px;
+  font-size: 30px;
+  letter-spacing: 0.04em;
+  color: var(--bg);
+  background: var(--orange);
+  border-radius: var(--pill);
+}
+
+/* A painting that is listed in pablo.txt, but its file is gone */
+.missing {
+  display: grid;
+  place-items: center;
+  height: 200px;
+  color: var(--grey);
+  border: 1px dashed var(--grey);
+  border-radius: var(--radius);
+}
+
+.problem {
+  color: var(--red);
+}
+
+/* About */
+.dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.7);
+  -webkit-app-region: no-drag;
+}
+
+.dialog {
+  width: 380px;
+  padding: 24px;
+  text-align: center;
+  background: var(--bg);
+  border: 1px solid var(--grey);
+  border-radius: var(--radius);
+}
+
+.dialog img {
+  width: 72px;
+  height: 72px;
+}
+
+.dialog h2 {
+  margin: 10px 0 8px;
+  font-size: 17px;
+  font-weight: 400;
+}
+
+.dialog p {
+  margin: 0 0 20px;
+  line-height: 1.45;
+  color: var(--grey);
+}
+
+/* A link that opens in the browser */
+.link {
+  padding: 0;
+  font: inherit;
+  color: var(--orange);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.link:hover {
+  text-decoration: underline;
+}
+
+/* The popup when you right-click a painting. Fills the window under the top bar */
+.popup {
+  position: fixed;
+  top: calc(var(--bar-height) + 14px);
+  right: 14px;
+  bottom: 14px;
+  left: 14px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 48px;
+  padding: 56px;
+  background: var(--bg);
+  border: 1px solid var(--grey);
+  border-radius: 28px; /* the X's 14px radius plus the 14px around it, so they share a center */
+}
+
+/* 13px from the inside of the 1px border, so 14px from the popup's edge */
+.popup .close {
+  position: absolute;
+  top: 13px;
+  right: 13px;
+  color: var(--text);
+  background: var(--red);
+  border-color: var(--red);
+}
+
+.popup-painting {
+  display: grid;
+  place-items: center;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  color: var(--grey);
+}
+
+.popup-painting img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+  cursor: zoom-in;
+}
+
+/* The painting filling the window, after clicking it in the popup */
+.big-painting {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  width: 100vw;
+  height: 100vh;
+  object-fit: contain;
+  background: var(--bg);
+  cursor: zoom-out;
+  -webkit-app-region: no-drag;
+}
+
+.popup-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 48%;
+  max-width: 580px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+}
+
+.row > span {
+  width: 72px;
+  flex-shrink: 0;
+  color: var(--grey);
+}
+
+.row > input {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 12px;
+  font: inherit;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--grey);
+  border-radius: var(--pill);
+  outline: none;
+}
+
+.row > p {
+  flex: 1;
+  margin: 0;
+}
+
+.row > button {
+  flex-shrink: 0;
+}
+
+/* Long directories go onto more lines, so you can read all of it */
+.directory {
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+/* Exhibit */
+.exhibit {
+  position: fixed;
+  inset: 0;
+  cursor: none;
+}
+
+.exhibit img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.exhibit .fit { object-fit: contain; }
+.exhibit .fill { object-fit: cover; }
+.exhibit .stretch { object-fit: fill; }
+
+/* Pause and the X, hidden until the mouse moves */
+.exhibit-buttons {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: flex;
+  gap: 8px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms;
+}
+
+.exhibit .is-paused {
+  color: var(--bg);
+  background: var(--orange);
+  border-color: var(--orange);
+}
+
+.exhibit .close {
+  color: var(--text);
+  background: var(--red);
+  border-color: var(--red);
+}
+
+.exhibit.is-moving {
+  cursor: default;
+}
+
+.exhibit.is-moving .exhibit-buttons {
+  opacity: 1;
+  pointer-events: auto;
 }
