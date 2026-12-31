@@ -2,18 +2,22 @@
 // Exhibit.jsx: one painting full screen, moving on with a timer.
 
 import { useEffect, useState } from 'react';
+import details from './details.js';
 
 export default function Exhibit() {
   const [show, setShow] = useState(null);
-  const [current, setCurrent] = useState(0);
+  const [slide, setSlide] = useState({ current: 0, last: null, step: 0, turn: 0 });
   const [paused, setPaused] = useState(false);
   const [moving, setMoving] = useState(false);
 
   // Goes forward (1) or back (-1), and loops around at the ends.
+  // It remembers the last painting, so that one can slide out as the new one slides in.
   function move(step) {
     const total = show.paintings.length;
-    if (total === 0) return;
-    setCurrent(now => (now + step + total) % total);
+    if (total < 2) return;
+    setSlide(({ current, turn }) => ({
+      current: (current + step + total) % total, last: current, step, turn: turn + 1
+    }));
   }
 
   // When the exhibit opens, ask for the paintings. After that, keep up with any changes.
@@ -23,7 +27,7 @@ export default function Exhibit() {
       const paintings = found.paintings.filter(isHere);
       const start = paintings.findIndex(painting => painting.file === found.start);
       setShow({ ...found, paintings });
-      setCurrent(Math.max(0, start));
+      setSlide({ current: Math.max(0, start), last: null, step: 0, turn: 0 });
     });
     window.pablo.onExhibit(found => {
       setShow({ ...found, paintings: found.paintings.filter(isHere) });
@@ -31,14 +35,15 @@ export default function Exhibit() {
   }, []);
 
   // The painting on screen. If paintings were removed, go back to the first one.
-  const painting = show && (show.paintings[current] || show.paintings[0]);
+  const painting = show && (show.paintings[slide.current] || show.paintings[0]);
+  const last = show && show.paintings[slide.last];
 
   // The timer for the next painting: its own, or the main one.
   useEffect(() => {
     if (!painting || paused) return;
     const timer = setTimeout(() => move(1), (painting.timer || show.timer) * 1000);
     return () => clearTimeout(timer);
-  }, [show, current, paused]);
+  }, [show, slide, paused]);
 
   // The keys.
   useEffect(() => {
@@ -52,7 +57,7 @@ export default function Exhibit() {
     return () => window.removeEventListener('keydown', onKey);
   }, [show]);
 
-  // Shows the buttons and the cursor when the mouse moves, then hides them after 2 seconds.
+  // Shows the label, the buttons and the cursor when the mouse moves, then hides them after 2 seconds.
   useEffect(() => {
     let timer = null;
     let last = null; // where the mouse was, so only a real move counts
@@ -75,7 +80,31 @@ export default function Exhibit() {
   if (!show) return null;
   return (
     <div className={moving ? 'exhibit is-moving' : 'exhibit'}>
-      {painting && <img className={painting.display} src={painting.url} alt="" />}
+      {/* Forward: out to the left, in from the right. Back is the other way around */}
+      {last && (
+        <img
+          key={`out ${slide.turn}`}
+          className={`${last.display} ${slide.step === 1 ? 'out-left' : 'out-right'}`}
+          src={last.url}
+          alt=""
+        />
+      )}
+      {painting && (
+        <img
+          key={slide.turn}
+          className={`${painting.display} ${['in-left', '', 'in-right'][slide.step + 1]}`}
+          src={painting.url}
+          alt={painting.title || painting.name}
+        />
+      )}
+
+      {/* The label, which shows and hides with the buttons */}
+      {painting && (
+        <div className="exhibit-label">
+          {painting.title || painting.name}
+          <p>{details(painting)}</p>
+        </div>
+      )}
 
       {/* preventDefault keeps the keyboard from pressing the button you clicked last */}
       <div className="exhibit-buttons" onMouseDown={event => event.preventDefault()}>

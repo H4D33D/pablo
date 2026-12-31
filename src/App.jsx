@@ -3,6 +3,7 @@
 
 import { useEffect, useState } from 'react';
 import About from './About.jsx';
+import details from './details.js';
 import { MenuBar, WindowButtons } from './MenuBar.jsx';
 import PaintingSettings from './PaintingSettings.jsx';
 import TimerBox from './TimerBox.jsx';
@@ -42,8 +43,10 @@ export default function App() {
     <>
       <header className={isMac ? 'top-bar is-mac' : 'top-bar'}>
         <div className="top-bar-left">
-          {/* App's Top Bar Title. Click it to open About */}
-          <button className="app-title" onClick={() => setShowAbout(true)}>Pablo</button>
+          {/* App's Top Bar Title. The logo is the P. Click it to open About */}
+          <button className="app-title" aria-label="About Pablo" onClick={() => setShowAbout(true)}>
+            <img src={logo} alt="" />ablo
+          </button>
           {!isMac && <MenuBar />}
         </div>
         <div className="top-bar-right">
@@ -77,12 +80,19 @@ export default function App() {
       {/* The grid of paintings: click to play, right-click for settings */}
       {paintings.length > 0 && (
         <main className="gallery">
-          {paintings.map(({ file, name, url, missing }) => (
-            <figure key={file} onContextMenu={() => openSettings(file)}>
-              {missing
+          {paintings.map(painting => (
+            <figure key={painting.file} onContextMenu={() => openSettings(painting.file)}>
+              {painting.missing
                 ? <div className="missing">Can’t find this painting</div>
-                : <img src={url} alt={name} onClick={() => window.pablo.startExhibit(file)} />}
-              <figcaption>{name}</figcaption>
+                : <img
+                    src={painting.url}
+                    alt={painting.title || painting.name}
+                    onClick={() => window.pablo.startExhibit(painting.file)}
+                  />}
+              <figcaption>
+                {painting.title || painting.name}
+                <p>{details(painting)}</p>
+              </figcaption>
             </figure>
           ))}
         </main>

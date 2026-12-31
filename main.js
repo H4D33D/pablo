@@ -238,7 +238,7 @@ function handleChange(name, change) {
 }
 
 handleChange('save-timer', seconds => saveTimer(folder, seconds));
-handleChange('save-painting', (file, settings) => savePainting(folder, file, settings));
+handleChange('save-painting', (file, changes) => savePainting(folder, file, changes));
 handleChange('rename-painting', (file, name) => renamePainting(folder, file, name));
 handleChange('change-directory', async file => {
   const result = await pickImages(['openFile']);

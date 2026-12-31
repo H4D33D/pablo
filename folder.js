@@ -6,6 +6,11 @@
 //   timer: 60
 //
 //   starry-night.jpg
+//     title: The Starry Night
+//     artist: Vincent van Gogh
+//     year: 1889
+//     origin: Dutch
+//     about: Painted from memory.
 //     display: fill
 //     timer: 120
 
@@ -14,6 +19,7 @@ const path = require('path');
 const { pathToFileURL } = require('url');
 
 const IMAGE_TYPES = ['.jpg', '.jpeg', '.png', '.webp', '.avif'];
+const TAGS = ['title', 'artist', 'year', 'origin', 'about'];
 const DISPLAYS = ['fit', 'fill', 'stretch'];
 const DEFAULT_TIMER = 60;
 const MAX_TIMER = 99999; // seconds, a little over a day
@@ -44,6 +50,9 @@ function readSettings(folder) {
       if (!indented) settings.timer = Number(value);
     } else if (key === 'display' && indented && painting && DISPLAYS.includes(value)) {
       painting.display = value;
+    } else if (TAGS.includes(key) && indented && painting) {
+      // A tag with more than one line is written once for each line
+      painting[key] = key in painting ? `${painting[key]}\n${value}` : value;
     } else if (!indented) {
       painting = null; // not a painting, so skip the lines under it
     }
@@ -53,10 +62,13 @@ function readSettings(folder) {
 
 function writeSettings(folder, { timer, paintings }) {
   const lines = [`timer: ${timer}`];
-  for (const [file, { display, timer }] of paintings) {
+  for (const [file, painting] of paintings) {
     const changes = [];
-    if (display && display !== 'fit') changes.push(`  display: ${display}`);
-    if (timer) changes.push(`  timer: ${timer}`);
+    for (const tag of TAGS) {
+      if (painting[tag]) changes.push(...painting[tag].split('\n').map(line => `  ${tag}: ${line}`));
+    }
+    if (painting.display && painting.display !== 'fit') changes.push(`  display: ${painting.display}`);
+    if (painting.timer) changes.push(`  timer: ${painting.timer}`);
     if (changes.length > 0) lines.push('', file, ...changes);
   }
   fs.writeFileSync(path.join(folder, 'pablo.txt'), lines.join('\n') + '\n');
@@ -75,12 +87,13 @@ function readExhibit(folder) {
     .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
     .map(file => ({
       file,
-      name: path.parse(file).name,
+      name: path.parse(file).name, // the file name, without the ending
       directory: path.join(folder, file),
       url: pathToFileURL(path.join(folder, file)).href,
       missing: missing.includes(file),
-      display: settings.paintings.get(file)?.display || 'fit',
-      timer: settings.paintings.get(file)?.timer || null
+      display: 'fit',
+      timer: null,
+      ...settings.paintings.get(file) // the saved tags and settings go over the defaults
     }));
   return { folder, timer: settings.timer, paintings };
 }
@@ -91,9 +104,10 @@ function saveTimer(folder, timer) {
   writeSettings(folder, { ...readSettings(folder), timer });
 }
 
-function savePainting(folder, file, { display, timer }) {
+// Saves only what changed, such as { artist: 'Jane Doe' }.
+function savePainting(folder, file, changes) {
   const settings = readSettings(folder);
-  settings.paintings.set(file, { display, timer });
+  settings.paintings.set(file, { ...settings.paintings.get(file), ...changes });
   writeSettings(folder, settings);
 }
 

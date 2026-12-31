@@ -1,5 +1,17 @@
 /* Pablo - Copyright (c) 2026 H4D33D. All rights reserved. */
 
+/* The font. It's inside the app, so it looks the same on every computer */
+@font-face {
+  font-family: 'Atkinson Hyperlegible';
+  src: url('./fonts/AtkinsonHyperlegible-Regular.ttf');
+}
+
+@font-face {
+  font-family: 'Atkinson Hyperlegible';
+  font-weight: bold;
+  src: url('./fonts/AtkinsonHyperlegible-Bold.ttf');
+}
+
 :root {
   --bg: #000000;
   --text: #ffffff;
@@ -18,7 +30,7 @@
 
 body {
   margin: 0;
-  font-family: system-ui, sans-serif;
+  font-family: 'Atkinson Hyperlegible', sans-serif;
   font-size: 13px;
   color: var(--text);
   background: var(--bg);
@@ -39,23 +51,33 @@ body {
   padding-left: 88px;
 }
 
+/* The title: black on an orange pill, with the logo as the P */
 .app-title {
-  margin: 0;
-  padding: 0;
-  font-family: inherit;
-  font-size: 20px;
-  background: none;
+  height: 28px;
+  padding: 5px 14px 0; /* the P is taller than the letters, so this centers it */
+  font: inherit;
+  font-size: 19px;
+  font-weight: bold;
+  line-height: 24px;
+  color: var(--bg);
+  background: var(--orange);
   border: none;
+  border-radius: var(--pill);
   cursor: pointer;
   -webkit-app-region: no-drag;
-  letter-spacing: 0.06em;
-  color: var(--orange);
 }
 
+/* The logo is orange, so brightness(0) turns it black */
+.app-title img {
+  height: 18px;
+  vertical-align: baseline; /* stands on the same line as the letters */
+  filter: brightness(0);
+}
 
-/* Buttons */
+/* Buttons. Everything in the top bar is 28px tall, so it all lines up */
 .text-button {
-  padding: 4px 14px;
+  height: 28px;
+  padding: 0 14px;
   font: inherit;
   color: var(--text);
   background: none;
@@ -82,7 +104,7 @@ body {
   border: 1.5px solid var(--text);
   border-radius: 50%;
   cursor: pointer;
-  transition: background 120ms, color 120ms, opacity 120ms;
+  transition: background 120ms, color 120ms;
 }
 
 .round-button:hover {
@@ -116,6 +138,11 @@ body {
 .gallery figcaption {
   padding-top: 8px;
   text-align: center;
+}
+
+.gallery p,
+.exhibit-label p {
+  margin: 4px 0 0;
   color: var(--grey);
 }
 
@@ -151,7 +178,8 @@ body {
 
 .seconds {
   width: 72px;
-  padding: 4px 26px 4px 12px;
+  height: 28px;
+  padding: 0 26px 0 12px;
   font: inherit;
   color: var(--text);
   background: var(--bg);
@@ -194,7 +222,8 @@ body {
 }
 
 .menu-title {
-  padding: 1px 8px 2px;
+  height: 28px;
+  padding: 0 10px;
   border-radius: var(--pill);
 }
 
@@ -208,7 +237,7 @@ body {
 .menu-dropdown {
   position: fixed;
   top: calc(var(--bar-height) + 6px);
-  z-index: 10;
+  z-index: 25; /* above the painting's popup, which is 20 */
   min-width: 200px;
   padding: 4px;
   background: var(--bg);
@@ -407,10 +436,14 @@ body {
   gap: 14px;
   width: 48%;
   max-width: 580px;
+  max-height: 100%;
+  padding-right: 14px;
+  overflow-y: auto; /* scrolls when the window is small */
 }
 
 .row {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   gap: 8px;
   min-height: 28px;
@@ -422,16 +455,26 @@ body {
   color: var(--grey);
 }
 
-.row > input {
+.row > input,
+.row > textarea {
   flex: 1;
   min-width: 0;
-  padding: 4px 12px;
+  height: 28px;
+  padding: 0 12px;
   font: inherit;
   color: var(--text);
   background: var(--bg);
   border: 1px solid var(--grey);
   border-radius: var(--pill);
   outline: none;
+}
+
+.row > textarea {
+  height: 84px;
+  padding: 8px 12px;
+  line-height: 1.4;
+  border-radius: var(--radius);
+  resize: none;
 }
 
 .row > p {
@@ -457,22 +500,53 @@ body {
 }
 
 .exhibit img {
-  display: block;
+  position: absolute;
   width: 100%;
   height: 100%;
+}
+
+/* The slide between paintings */
+.in-right { animation: in-right 900ms ease-in-out both; }
+.in-left { animation: in-left 900ms ease-in-out both; }
+.out-left { animation: out-left 900ms ease-in-out both; }
+.out-right { animation: out-right 900ms ease-in-out both; }
+
+@keyframes in-right { from { transform: translateX(100%); } }
+@keyframes in-left { from { transform: translateX(-100%); } }
+@keyframes out-left { to { transform: translateX(-100%); } }
+@keyframes out-right { to { transform: translateX(100%); } }
+
+.exhibit-label {
+  position: absolute;
+  bottom: 14px;
+  left: 14px;
+  max-width: 50%;
+  padding: 14px 18px;
+  font-size: 20px;
+  background: var(--bg);
+  border-radius: var(--radius);
+  opacity: 0;
+  transition: opacity 120ms;
+}
+
+.exhibit-label p {
+  font-size: 14px;
 }
 
 .exhibit .fit { object-fit: contain; }
 .exhibit .fill { object-fit: cover; }
 .exhibit .stretch { object-fit: fill; }
 
-/* Pause and the X, hidden until the mouse moves */
+/* Pause and the X. They and the label are hidden until the mouse moves */
 .exhibit-buttons {
   position: absolute;
   top: 14px;
   right: 14px;
   display: flex;
   gap: 8px;
+  padding: 8px;
+  background: var(--bg);
+  border-radius: 22px; /* the buttons' 14px radius plus the 8px around them */
   opacity: 0;
   pointer-events: none;
   transition: opacity 120ms;
@@ -492,6 +566,10 @@ body {
 
 .exhibit.is-moving {
   cursor: default;
+}
+
+.exhibit.is-moving .exhibit-label {
+  opacity: 1;
 }
 
 .exhibit.is-moving .exhibit-buttons {

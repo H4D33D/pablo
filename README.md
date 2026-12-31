@@ -45,7 +45,8 @@ Pablo reads JPG, PNG, WebP and AVIF images.
 
 Right-click a painting to change:
 
-- **Name:** rename the painting.
+- **Title, Artist, Year, Origin and About:** tags for the painting, saved in `pablo.txt`. If there's no title, Pablo shows the file name.
+- **File name:** rename the actual file.
 - **Directory:** where the painting is. If you renamed or moved it, point Pablo to it here and it keeps its settings.
 - **Display:** Fit shows the whole painting, Fill zooms in to fill the screen, and Stretch stretches it to the screen.
 - **Timer:** how long it stays up. Leave it empty to use the main timer.

@@ -28,6 +28,7 @@
             "preload.js",
             "folder.js",
             "LICENSE",
+            "src/fonts/LICENSE-AtkinsonHyperlegible.txt",
             "dist/**",
             "!node_modules/**"
         ],

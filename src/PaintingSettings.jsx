@@ -11,14 +11,17 @@ const DISPLAYS = [
 ];
 
 export default function PaintingSettings({ painting, mainTimer, problem, save, onClose }) {
-  const { file, name, url, directory, missing, display, timer } = painting;
+  const { file, name, url, directory, missing, display, timer, title, artist, year, origin, about } = painting;
   const [newName, setNewName] = useState(name);
   const [big, setBig] = useState(false); // the painting is filling the window
   const popup = useRef(null);
 
   // The X, clicking outside, or pressing Esc closes it. If the painting is big, Esc closes that first.
+  // The menus don't count as outside, so Edit > Paste works in the boxes.
   useEffect(() => {
-    const onDown = event => { if (!popup.current.contains(event.target)) onClose(); };
+    const onDown = ({ target }) => {
+      if (!popup.current.contains(target) && !target.closest('.menu-bar')) onClose();
+    };
     const onKey = event => { if (event.key === 'Escape') big ? setBig(false) : onClose(); };
     window.addEventListener('mousedown', onDown);
     window.addEventListener('keydown', onKey);
@@ -28,7 +31,7 @@ export default function PaintingSettings({ painting, mainTimer, problem, save, o
     };
   }, [onClose, big]);
 
-  const change = settings => save(window.pablo.savePainting(file, { display, timer, ...settings }));
+  const change = changes => save(window.pablo.savePainting(file, changes));
 
   function rename(event) {
     event.preventDefault();
@@ -52,8 +55,14 @@ export default function PaintingSettings({ painting, mainTimer, problem, save, o
       {big && <img className="big-painting" src={url} alt={name} onClick={() => setBig(false)} />}
 
       <div className="popup-settings">
+        <Tag label="Title" value={title} placeholder={name} onChange={title => change({ title })} />
+        <Tag label="Artist" value={artist} onChange={artist => change({ artist })} />
+        <Tag label="Year" value={year} onChange={year => change({ year })} />
+        <Tag label="Origin" value={origin} onChange={origin => change({ origin })} />
+        <Tag label="About" value={about} onChange={about => change({ about })} long />
+
         <form className="row" onSubmit={rename}>
-          <span>Name</span>
+          <span>File name</span>
           <input value={newName} disabled={missing} onChange={event => setNewName(event.target.value)} />
           <button className="text-button" disabled={missing || newName.trim() === name}>Rename</button>
         </form>
@@ -92,5 +101,23 @@ export default function PaintingSettings({ painting, mainTimer, problem, save, o
         </div>
       </div>
     </div>
+  );
+}
+
+// One tag: its name and a box to type in. A long one gets a bigger box.
+function Tag({ label, value = '', placeholder, onChange, long }) {
+  const [text, setText] = useState(value);
+  const Box = long ? 'textarea' : 'input';
+
+  function type(event) {
+    setText(event.target.value);
+    onChange(event.target.value);
+  }
+
+  return (
+    <label className="row">
+      <span>{label}</span>
+      <Box value={text} placeholder={placeholder} onChange={type} />
+    </label>
   );
 }

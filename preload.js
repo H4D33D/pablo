@@ -15,7 +15,7 @@ contextBridge.exposeInMainWorld('pablo', {
 
     // Changes that are saved in the folder
     saveTimer: (seconds) => ipcRenderer.invoke('save-timer', seconds),
-    savePainting: (file, settings) => ipcRenderer.invoke('save-painting', file, settings),
+    savePainting: (file, changes) => ipcRenderer.invoke('save-painting', file, changes),
     renamePainting: (file, name) => ipcRenderer.invoke('rename-painting', file, name),
     changeDirectory: (file) => ipcRenderer.invoke('change-directory', file)
 })

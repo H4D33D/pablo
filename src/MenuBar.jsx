@@ -23,26 +23,28 @@ const MENUS = {
   ]
 };
 
-// Keeps the cursor in the timer box, so Edit > Paste knows where to paste.
+// Keeps the cursor in the box you're typing in, so Edit > Paste knows where to paste.
 const keepFocus = event => event.preventDefault();
 
 export function MenuBar() {
   const [open, setOpen] = useState(null); // the name of the open menu
 
-  // Clicking anywhere else, or pressing Esc, closes the menu.
+  // Pressing the mouse outside the menus, or pressing Esc, closes the open one.
   useEffect(() => {
-    if (!open) return;
-    const close = () => setOpen(null);
-    const onKey = event => { if (event.key === 'Escape') close(); };
-    window.addEventListener('click', close);
-    window.addEventListener('blur', close);
+    const onDown = event => { if (!event.target.closest('.menu-bar')) setOpen(null); };
+    const onKey = event => { if (event.key === 'Escape') setOpen(null); };
+    window.addEventListener('mousedown', onDown);
     window.addEventListener('keydown', onKey);
     return () => {
-      window.removeEventListener('click', close);
-      window.removeEventListener('blur', close);
+      window.removeEventListener('mousedown', onDown);
       window.removeEventListener('keydown', onKey);
     };
-  }, [open]);
+  }, []);
+
+  function choose(action) {
+    setOpen(null);
+    window.pablo.run(action);
+  }
 
   return (
     <nav className="menu-bar">
@@ -64,7 +66,7 @@ export function MenuBar() {
                   key={item.label}
                   className="menu-item"
                   onMouseDown={keepFocus}
-                  onClick={() => window.pablo.run(item.action)}
+                  onClick={() => choose(item.action)}
                 >
                   {item.label}
                   <span>{item.shortcut}</span>
