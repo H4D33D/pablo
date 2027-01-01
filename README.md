@@ -33,6 +33,10 @@ Make a folder just for Pablo and pick where it goes. Your paintings live in it, 
 timer: 60
 
 guernica.jpg
+  title: Guernica
+  artist: Pablo Picasso
+  year: 1937
+  origin: Spanish
   display: fill
   timer: 120
 ```
@@ -62,7 +66,7 @@ Click a painting to start from it, or press **Start Exhibit** to start from the 
 | Left and right arrows | Change the painting |
 | Esc | Close the exhibit |
 
-You can also move the mouse to get a pause button and a red X to close it.
+Move the mouse to see the title, artist, year and origin, along with a pause button and a red X to close it.
 
 <!-- Screenshot: a painting in the exhibit -->
 
